@@ -9,49 +9,63 @@ import (
 	"strings"
 )
 
+// Room représente une pièce dans la fourmilière.
 type Room struct {
 	Name           string
 	X, Y           int
 	IsStart, IsEnd bool
 }
 
+// Tunnel représente un tunnel entre deux pièces.
 type Tunnel struct {
 	Start, End string
 }
 
+// parseLine prend une ligne du fichier et renvoie une pièce, un tunnel, le nombre de fourmis ou une erreur.
 func parseLine(line string) (*Room, *Tunnel, int, error) {
-	parts := strings.Fields(line)
-	if len(parts) == 0 {
-		return nil, nil, 0, errors.New("Ligne vide")
+	// Supprime les espaces au début et à la fin de la ligne.
+	line = strings.TrimSpace(line)
+
+	// Ignore les lignes vides.
+	if line == "" {
+		return nil, nil, 0, nil
 	}
 
-	switch parts[0] {
-	case "##start", "##end":
-		return nil, nil, 0, nil // Ignore les lignes spéciales dans cette fonction.
-	case "#":
-		return nil, nil, 0, nil // Ignore les commentaires.
-	default:
-		if len(parts) == 3 && parts[1] != "L" {
-			x, errX := strconv.Atoi(parts[1])
-			y, errY := strconv.Atoi(parts[2])
-			if errX != nil || errY != nil {
-				return nil, nil, 0, errors.New("Erreur de conversion des coordonnées")
-			}
-			return &Room{Name: parts[0], X: x, Y: y}, nil, 0, nil
-		} else if len(parts) == 1 {
-			// Cas où la ligne contient uniquement le nombre de fourmis.
-			antsCount, err := strconv.Atoi(parts[0])
-			if err != nil {
-				return nil, nil, 0, errors.New("Erreur de conversion du nombre de fourmis")
-			}
-			return nil, nil, antsCount, nil
-		} else if len(parts) == 3 && parts[1] == "-" {
-			return nil, &Tunnel{Start: parts[0], End: parts[2]}, 0, nil
-		} else {
-			return nil, nil, 0, errors.New("Format de ligne non reconnu")
-		}
+	// Vérifie si la ligne contient des informations sur les fourmis.
+	if antsCount, err := strconv.Atoi(line); err == nil {
+		return nil, nil, antsCount, nil
 	}
+
+	// Vérifie si la ligne contient un tunnel.
+	if strings.Count(line, "-") == 1 {
+		tunnelParts := strings.Split(line, "-")
+		if len(tunnelParts) != 2 {
+			return nil, nil, 0, errors.New("Format de tunnel invalide: " + line)
+		}
+
+		return nil, &Tunnel{Start: tunnelParts[0], End: tunnelParts[1]}, 0, nil
+	}
+
+	// Vérifie si la ligne contient des informations sur une pièce.
+	parts := strings.Fields(line)
+	if len(parts) == 3 {
+		x, err := strconv.Atoi(parts[1])
+		if err != nil {
+			return nil, nil, 0, err
+		}
+
+		y, err := strconv.Atoi(parts[2])
+		if err != nil {
+			return nil, nil, 0, err
+		}
+
+		return &Room{Name: parts[0], X: x, Y: y}, nil, 0, nil
+	}
+
+	return nil, nil, 0, errors.New("Format de ligne invalide: " + line)
 }
+
+// parseFile lit le fichier, extrait les informations sur les pièces, tunnels et le nombre de fourmis.
 func parseFile(fileName string) ([]Room, []Tunnel, int, error) {
 	file, err := os.Open(fileName)
 	if err != nil {
@@ -63,48 +77,43 @@ func parseFile(fileName string) ([]Room, []Tunnel, int, error) {
 	var rooms []Room
 	var tunnels []Tunnel
 	var antsCount int
+	var isStart, isEnd bool
 
-	var startSpecified, endSpecified bool
-	var isFirstLine = true
-
+	// Parcours chaque ligne du fichier.
 	for scanner.Scan() {
 		line := scanner.Text()
 
+		// Vérifie si la ligne commence par "##start" ou "##end".
 		if strings.HasPrefix(line, "##start") {
-			startSpecified = true
-			endSpecified = false
+			isStart = true
+			isEnd = false
 		} else if strings.HasPrefix(line, "##end") {
-			startSpecified = false
-			endSpecified = true
+			isStart = false
+			isEnd = true
 		} else if strings.HasPrefix(line, "#") {
-			// Ignore les commentaires.
+			// Gère les commentaires.
 		} else {
-			// Si c'est la première ligne, essayez de la traiter comme le nombre de fourmis.
-			if isFirstLine {
-				antsCount, err = strconv.Atoi(line)
-				if err != nil {
-					return nil, nil, 0, errors.New("Erreur de conversion du nombre de fourmis")
-				}
-				isFirstLine = false
-				continue
-			}
-
-			// Sinon, traitez la ligne comme une pièce ou un tunnel.
-			room, tunnel, _, err := parseLine(line)
+			// Parse les pièces et les tunnels.
+			room, tunnel, antCount, err := parseLine(line)
 			if err != nil {
 				return nil, nil, 0, err
 			}
 
 			if room != nil {
-				if startSpecified {
+				// Vérifie si la pièce est la pièce de départ ou de destination.
+				if isStart {
 					room.IsStart = true
-				} else if endSpecified {
+				} else if isEnd {
 					room.IsEnd = true
 				}
+
 				rooms = append(rooms, *room)
 			} else if tunnel != nil {
 				tunnels = append(tunnels, *tunnel)
 			}
+
+			// Met à jour le nombre total de fourmis.
+			antsCount = antCount
 		}
 	}
 
@@ -112,12 +121,20 @@ func parseFile(fileName string) ([]Room, []Tunnel, int, error) {
 		return nil, nil, 0, err
 	}
 
-	if !startSpecified || !endSpecified {
-		return nil, nil, 0, errors.New("Pièce de départ ou pièce de destination manquante ou mal spécifiée.")
+	// Vérifie si au moins une pièce de départ et une pièce de destination ont été spécifiées.
+	startCount := 0
+	endCount := 0
+	for i := range rooms {
+		if rooms[i].IsStart {
+			startCount++
+		}
+		if rooms[i].IsEnd {
+			endCount++
+		}
 	}
 
-	if isFirstLine {
-		return nil, nil, 0, errors.New("Le nombre de fourmis est manquant.")
+	if startCount == 0 || endCount == 0 {
+		return nil, nil, 0, errors.New("Aucune pièce de départ ou pièce de destination spécifiée.")
 	}
 
 	return rooms, tunnels, antsCount, nil
