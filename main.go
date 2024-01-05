@@ -112,8 +112,10 @@ func parseFile(fileName string) ([]Room, []Tunnel, int, error) {
 				tunnels = append(tunnels, *tunnel)
 			}
 
-			// Met à jour le nombre total de fourmis.
-			antsCount = antCount
+			// Met à jour le nombre total de fourmis uniquement si c'est la première ligne qui indique le nombre de fourmis.
+			if antCount > 0 && antsCount == 0 {
+				antsCount = antCount
+			}
 		}
 	}
 
