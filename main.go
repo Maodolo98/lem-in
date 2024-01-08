@@ -132,11 +132,17 @@ func parseFile(fileName string) ([]Room, []Tunnel, int, error) {
 		}
 		if rooms[i].IsEnd {
 			endCount++
+			if endCount > 1 {
+				return nil, nil, 0, errors.New("Plus d'une pièce de destination spécifiée.")
+			}
 		}
 	}
 
 	if startCount == 0 || endCount == 0 {
 		return nil, nil, 0, errors.New("Aucune pièce de départ ou pièce de destination spécifiée.")
+	}
+	if antsCount == 0 {
+		return nil, nil, 0, errors.New("le nombre dee fourmies ne doit pas etre 0")
 	}
 
 	return rooms, tunnels, antsCount, nil
