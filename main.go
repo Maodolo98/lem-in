@@ -49,28 +49,33 @@ func ParseFile(fileName string) (int, AntFarm, string, bool) {
 	var lines []string
 	fileContent := ""
 
+	// Parcourir chaque ligne du fichier
 	for scanner.Scan() {
 		line := strings.TrimSpace(scanner.Text())
 		lines = append(lines, line)
 		fileContent += line + "\n"
 	}
 
+	// Vérifier si le fichier est vide
 	if len(lines) == 0 {
 		return 0, AntFarm{}, "", true
 	}
 
+	// Extraire le nombre de fourmis
 	numberOfAnts, err := strconv.Atoi(lines[0])
 	if err != nil || numberOfAnts <= 0 {
 		fmt.Println("ERREUR : format de données invalide, nombre de fourmis invalide")
 		return 0, AntFarm{}, "", true
 	}
 
-	antFarm, err := GetAntFarmInfos(lines[1:])
+	// Extraire les informations de la ferme de fourmis
+	antFarm, err := ExtractAntFarmInfo(lines[1:])
 	if err != nil {
 		fmt.Println(err.Error())
 		return 0, AntFarm{}, "", true
 	}
 
+	// Vérifier si les salles de départ et de fin sont présentes
 	if antFarm.Start.Name == "" || antFarm.End.Name == "" {
 		fmt.Println("ERREUR : format de données invalide, salle de départ ou de fin manquante")
 		return 0, AntFarm{}, "", true
@@ -79,18 +84,20 @@ func ParseFile(fileName string) (int, AntFarm, string, bool) {
 	return numberOfAnts, antFarm, fileContent, false
 }
 
-// GetAntFarmInfos extrait des informations sur la ferme de fourmis à partir des lignes données.
-func GetAntFarmInfos(lines []string) (AntFarm, error) {
+// ExtractAntFarmInfo extrait des informations sur la ferme de fourmis à partir des lignes données.
+func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 	antFarm := AntFarm{}
 	allRooms := map[string]Room{}
 
 	for i := 0; i < len(lines); i++ {
 		line := lines[i]
 
+		// Ignorer les lignes vides
 		if line == "" {
 			continue
 		}
 
+		// Vérifier si la ligne commence par "##"
 		if strings.HasPrefix(line, "##") {
 			if line == "##start" || line == "##end" {
 				roomType := "start"
@@ -98,14 +105,16 @@ func GetAntFarmInfos(lines []string) (AntFarm, error) {
 					roomType = "end"
 				}
 
+				// Vérifier si la ligne suivante existe
 				if i+1 != len(lines) {
 					i++
 					line = lines[i]
-					room, err := GetRoom(line)
+					room, err := ExtractRoom(line)
 					if err != nil {
 						return antFarm, err
 					}
 
+					// Assigner la salle de départ ou de fin
 					if roomType == "start" {
 						antFarm.Start = room
 					} else {
@@ -117,8 +126,9 @@ func GetAntFarmInfos(lines []string) (AntFarm, error) {
 				}
 			}
 		} else if !strings.HasPrefix(line, "#") {
+			// Vérifier si la ligne contient un lien
 			if strings.Contains(line, "-") {
-				link, err := GetLink(line)
+				link, err := ExtractLink(line)
 				if err != nil {
 					return antFarm, err
 				}
@@ -126,13 +136,15 @@ func GetAntFarmInfos(lines []string) (AntFarm, error) {
 				_, fromExist := allRooms[link.From]
 				_, toExist := allRooms[link.To]
 
-				if fromExist && toExist && !haveDuplicate(link, antFarm.Links) {
+				// Vérifier si le lien est valide et non en double
+				if fromExist && toExist && !HaveDuplicateLink(link, antFarm.Links) {
 					antFarm.Links = append(antFarm.Links, link)
 				} else {
 					return antFarm, errors.New("ERREUR : format de données invalide, lien mal formaté ou en double")
 				}
 			} else {
-				room, err := GetRoom(line)
+				// Si la ligne ne commence pas par "#", elle doit être une salle
+				room, err := ExtractRoom(line)
 				if err != nil {
 					return antFarm, err
 				}
@@ -141,16 +153,30 @@ func GetAntFarmInfos(lines []string) (AntFarm, error) {
 		}
 	}
 
+	// Assigner les salles à la ferme de fourmis
 	antFarm.Rooms = allRooms
 	return antFarm, nil
 }
 
-// GetRoom analyse une chaîne et renvoie un objet Room.
-func GetRoom(s string) (Room, error) {
+// ExtractRoom analyse une chaîne et renvoie un objet Room.
+func ExtractRoom(s string) (Room, error) {
 	ss := strings.Fields(s)
 	room := Room{}
 
+	// Vérifier si la ligne contient trois champs
 	if len(ss) == 3 {
+		roomName := ss[0]
+
+		// Vérifier que la pièce ne commence pas par L ou #
+		if strings.HasPrefix(roomName, "L") || strings.HasPrefix(roomName, "#") {
+			return room, errors.New("ERREUR : format de données invalide, une pièce ne peut pas commencer par L ou #")
+		}
+
+		// Vérifier qu'il n'y a pas d'espace dans le nom de la pièce
+		if strings.Contains(roomName, " ") {
+			return room, errors.New("ERREUR : format de données invalide, une pièce ne peut pas contenir d'espace")
+		}
+
 		x, err1 := strconv.Atoi(ss[1])
 		y, err2 := strconv.Atoi(ss[2])
 
@@ -158,7 +184,7 @@ func GetRoom(s string) (Room, error) {
 			return room, errors.New("ERREUR : format de données invalide, coordonnées de la salle mal formatées")
 		}
 
-		room.Name = ss[0]
+		room.Name = roomName
 		room.X = strconv.Itoa(x)
 		room.Y = strconv.Itoa(y)
 		return room, nil
@@ -167,10 +193,11 @@ func GetRoom(s string) (Room, error) {
 	return room, errors.New("ERREUR : format de données invalide, salle mal formatée")
 }
 
-// GetLink analyse une chaîne et renvoie un objet Link.
-func GetLink(s string) (Link, error) {
+// ExtractLink analyse une chaîne et renvoie un objet Link.
+func ExtractLink(s string) (Link, error) {
 	ss := strings.Split(s, "-")
 
+	// Vérifier si la ligne contient deux champs distincts
 	if len(ss) == 2 && ss[0] != ss[1] {
 		return Link{
 			From: ss[0],
@@ -181,8 +208,8 @@ func GetLink(s string) (Link, error) {
 	return Link{}, errors.New("ERREUR : format de données invalide, lien mal formaté")
 }
 
-// haveDuplicate vérifie si un lien existe déjà dans la liste des liens pour éviter les doublons.
-func haveDuplicate(link Link, links []Link) bool {
+// HaveDuplicateLink vérifie si un lien existe déjà dans la liste des liens pour éviter les doublons.
+func HaveDuplicateLink(link Link, links []Link) bool {
 	for _, existingLink := range links {
 		if (existingLink.From == link.From && existingLink.To == link.To) || (existingLink.To == link.From && existingLink.From == link.To) {
 			return true
