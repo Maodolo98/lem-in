@@ -38,8 +38,12 @@ func ParseFile(fileName string) (int, AntFarm, string, bool) {
 
 	// Extraire le nombre de fourmis
 	numberOfAnts, err := strconv.Atoi(lines[0])
-	if err != nil || numberOfAnts <= 0 {
-		fmt.Println("ERREUR : format de données invalide, nombre de fourmis invalide")
+	if err != nil {
+		fmt.Println("ERREUR : invalid data format")
+		return 0, AntFarm{}, "", true
+	}
+	if numberOfAnts <= 0 {
+		fmt.Println("ERROR :invalid number of Ants")
 		return 0, AntFarm{}, "", true
 	}
 
@@ -52,7 +56,7 @@ func ParseFile(fileName string) (int, AntFarm, string, bool) {
 
 	// Vérifier si les salles de départ et de fin sont présentes
 	if antFarm.Start.Name == "" || antFarm.End.Name == "" {
-		fmt.Println("ERREUR : format de données invalide, salle de départ ou de fin manquante")
+		fmt.Println("ERREUR : data format, no start room found")
 		return 0, AntFarm{}, "", true
 	}
 
