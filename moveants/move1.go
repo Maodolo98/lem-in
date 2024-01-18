@@ -59,9 +59,9 @@ func initilization(numberOfAntst int) []test.Ant{
 		ant := test.Ant{}
 		name:=strconv.Itoa(i+1)
 		ant.Name=name
-		ant.CurrentRoom=&antFarm.Start
 		antFarm.Start.State=true
-		fmt.Println(antFarm.Start.State)
+		ant.CurrentRoom=&antFarm.Start
+		//fmt.Println(ant.CurrentRoom.State)
 		Ants = append(Ants,ant)
 	}
 
