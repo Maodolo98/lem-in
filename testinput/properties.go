@@ -7,10 +7,16 @@ type Ant struct {
     CurrentRoom *Room
 }
 
+
+type Neighboor struct{
+	RoomName string
+	Cout int
+}
+
 // Path will contains for every ant the the the current and end room like l1-2
 type Path struct {
-    start Room
-    end Room
+    Start Room
+    End Room
 }
 // Room représente une salle avec un nom, et des coordonnées X et Y.
 type Room struct {
@@ -18,6 +24,7 @@ type Room struct {
 	X    string
 	Y    string
 	State bool
+	//neighbor []string
 }
 
 // Link représente un lien entre deux salles.

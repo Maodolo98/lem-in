@@ -27,7 +27,15 @@ func Move(fileName string) {
 
 	Ants:=initilization(numberOfAnts)
 
+	//constructions des link dans le programme 
+	// ways:=makepaths(antFarm)
+
+	// fmt.Println(ways)
 	//fmt.Println(Ants)
+
+	voisinage:=MakeNeighboor(antFarm)
+
+	fmt.Println(voisinage,"\n\n\n")
 	
 	fmt.Println(Ants)
 	// for i := 0; i < numberOfAnts; i++ {
@@ -66,4 +74,49 @@ func initilization(numberOfAntst int) []test.Ant{
 	}
 
 	return Ants
+}
+
+func makepaths(antfarm test.AntFarm)[]test.Path{
+	y:=antfarm.Rooms
+	paths:=[]test.Path{}
+
+	for _,x:=range(antfarm.Links){
+		path:=test.Path{}
+		path.Start=y[x.From]
+		path.End=y[x.To]
+		paths=append(paths, path)
+	}
+		return paths
+}
+
+func MakeNeighboor(antfarm test.AntFarm)map[string][]test.Neighboor{
+	// for _, link := range antFarm.Links {
+	// 		fmt.Printf("%s-%s\n", link.From, link.To)
+	// 	}
+
+	tab :=map[string][]test.Neighboor{}
+	//var tabneight []test.Neighboor
+
+	fmt.Println(antfarm.Links)
+	for _,x:=range(antfarm.Rooms){
+		tabneight:=[]test.Neighboor{}
+		for i,y:=range(antFarm.Links){
+			neigh:=test.Neighboor{}
+			if x.Name==y.From{
+				neigh.RoomName=y.To
+				neigh.Cout=1
+				//tabneight=append(tabneight,neigh)
+				//continue
+				}else{
+					neigh.RoomName=y.To
+					neigh.Cout=10+i
+					//continue
+				}
+				tabneight=append(tabneight,neigh)
+			}
+		tab[x.Name]=tabneight
+		//paths=append(paths, path)
+	}
+	//fmt.Println(tab)
+	return tab
 }
