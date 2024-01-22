@@ -37,9 +37,12 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 					// Assigner la salle de départ ou de fin
 					if roomType == "start" {
 						antFarm.Start = room
+
 					} else {
 						antFarm.End = room
+
 					}
+
 					allRooms[room.Name] = room
 				} else {
 					return antFarm, errors.New("ERREUR : format de données invalide, pas de salle trouvée après " + roomType)
@@ -58,6 +61,9 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 
 				// Vérifier si le lien est valide et non en double
 				if fromExist && toExist && !HaveDuplicateLink(link, antFarm.Links) {
+					if link.To == antFarm.End.Name {
+						link.To = "end"
+					}
 					antFarm.Links = append(antFarm.Links, link)
 				} else {
 					return antFarm, errors.New("ERREUR : format de données invalide, lien mal formaté ou en double")
@@ -73,7 +79,25 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 		}
 	}
 
+	newRooms := make(map[string]Room)
+
+	// Copy elements excluding the specified key
+	for key, value := range allRooms {
+		if key != antFarm.End.Name {
+			newRooms[key] = value
+		}
+	}
+	newRooms["end"] = allRooms[antFarm.End.Name]
+	//fmt.Println(antFarm.Links)
+
+	//fmt.Println(newRooms)
+
 	// Assigner les salles à la ferme de fourmis
-	antFarm.Rooms = allRooms
+	// delete(allRooms,antFarm.Start.Name)
+	//delete(allRooms, antFarm.End.Name)
+	//allRooms[antFarm.End.Name] = antFarm.End
+	//fmt.Println(allRooms)
+	antFarm.Rooms = newRooms
+
 	return antFarm, nil
 }

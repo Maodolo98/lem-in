@@ -4,7 +4,7 @@ package testinput
 // Ant représente une fourmi avec un nom.
 type Ant struct {
 	Name string
-    CurrentRoom *Room
+    CurrentRoom Room
 }
 
 
@@ -23,7 +23,8 @@ type Room struct {
 	Name string
 	X    string
 	Y    string
-	State bool
+	State bool 
+	Presence	int
 	//neighbor []string
 }
 
@@ -39,4 +40,5 @@ type AntFarm struct {
 	End   Room
 	Rooms map[string]Room
 	Links []Link
+	
 }
