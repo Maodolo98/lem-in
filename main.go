@@ -1,41 +1,30 @@
 package main
 
 import (
-	mve "v2/moveants"
+	"fmt"
+	"os"
+	f "v2/moveants"
+	p "v2/testinput"
 )
 
 func main() {
-	fileName := "exemple00.txt"
+	args := os.Args
+	if len(args) == 2 {
+		numberOfAnts, antFarm, fileContent, shouldReturn := p.ParseFile(args[1])
+		if shouldReturn {
+			return
+		}
+		fmt.Println(fileContent)
+		paths, err := f.FindPaths(antFarm)
 
-	// Appel de la fonction ParseFile pour obtenir les résultats.
-	//numberOfAnts, antFarm, _, isError := test.ParseFile(fileName)
+		if err != nil {
+			fmt.Println(err)
+			fmt.Println("No path found")
+			return
+		}
 
-	mve.Move(fileName)
-	// Vérification des erreurs éventuelles.
-	// if isError {
-	// 	//fmt.Println("Erreur lors de la lecture du fichier.")
-	// 	return
-	// }
-
-	// // Affichage des résultats.
-	// fmt.Printf("Nombre de fourmis : %d\n", numberOfAnts)
-	// //fmt.Printf("Contenu du fichier :\n%s", fileContent)
-
-	// // Affichage des informations sur la ferme de fourmis.
-	// fmt.Printf("\nInformations sur la ferme de fourmis :\n")
-	// fmt.Printf("Salle de départ : %+v\n", antFarm.Start)
-	// fmt.Printf("Salle de fin : %+v\n", antFarm.End)
-
-	// // Affichage des liens.
-	// fmt.Println("Liens :")
-	// for _, link := range antFarm.Links {
-	// 	fmt.Printf("%s-%s\n", link.From, link.To)
-	// }
-
-	// // Affichage des salles.
-	// fmt.Println("Salles :")
-	// for _, room := range antFarm.Rooms {
-	// 	//fmt.Printf("%+v\n", room.Name)
-	// 	fmt.Println(room.Name, room.X,room.Y)
-	// }
+		f.MoveAnts(paths, numberOfAnts)
+	} else {
+		fmt.Println("[USAGE] ")
+	}
 }

@@ -4,7 +4,6 @@ package testinput
 // Ant représente une fourmi avec un nom.
 type Ant struct {
 	Name string
-    CurrentRoom Room
 }
 
 
@@ -15,8 +14,8 @@ type Neighboor struct{
 
 // Path will contains for every ant the the the current and end room like l1-2
 type Path struct {
-    Start Room
-    End Room
+	Rooms []Room
+	Ants  []Ant
 }
 // Room représente une salle avec un nom, et des coordonnées X et Y.
 type Room struct {

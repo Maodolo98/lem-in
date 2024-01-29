@@ -6,9 +6,8 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	
 )
-
-
 
 // ParseFile lit un fichier, extrait des informations, et renvoie le nombre de fourmis, un objet AntFarm, le contenu du fichier, et un statut d'erreur.
 func ParseFile(fileName string) (int, AntFarm, string, bool) {
