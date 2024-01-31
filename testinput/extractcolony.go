@@ -2,6 +2,8 @@ package testinput
 
 import (
 	"errors"
+	"fmt"
+	"os"
 	"strings"
 )
 
@@ -12,7 +14,6 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 	// Parcours les lignes
 	for i := 0; i < len(lines); i++ {
 		line := lines[i]
-
 		// Ignore les lignes vides
 		if line == "" {
 			continue
@@ -21,15 +22,25 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 		// Vérifie les balises spéciales "##"
 		if strings.HasPrefix(line, "##") {
 			if line == "##start" {
+
 				// Traitement de la salle de départ
 				if i+1 != len(lines) {
 					i++
 					line = lines[i]
+					for strings.HasPrefix(line, "#") {
+						i++
+						line = lines[i]
+					}
+
 					room, err := ExtractRoom(line)
-					if err !=nil {
+					if err != nil {
 						return antFarm, errors.New("ERREUR : format de données invalide, salle mal formatée")
 					}
 					antFarm.Start = room
+					if value, exists := allRooms[room.Name]; exists {
+						fmt.Println("duplication de Rooms ", value)
+						os.Exit(0)
+					}
 					allRooms[room.Name] = room
 				} else {
 					return antFarm, errors.New("ERREUR : format de données invalide, aucune salle de départ trouvée")
@@ -40,10 +51,14 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 					i++
 					line = lines[i]
 					room, err := ExtractRoom(line)
-					if err !=nil {
+					if err != nil {
 						return antFarm, errors.New("ERREUR : format de données invalide, salle mal formatée")
 					}
 					antFarm.End = room
+					if value, exists := allRooms[room.Name]; exists {
+						fmt.Println("duplication de Rooms ", value)
+						os.Exit(0)
+					}
 					allRooms[room.Name] = room
 				} else {
 					return antFarm, errors.New("ERREUR : format de données invalide, aucune salle de fin trouvée")
@@ -74,6 +89,10 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 					room, err := ExtractRoom(line)
 					if err != nil {
 						return antFarm, errors.New("ERREUR : format de données invalide, salle mal formatée")
+					}
+					if value, exists := allRooms[room.Name]; exists {
+						fmt.Println("duplication de Rooms ", value)
+						os.Exit(0)
 					}
 					allRooms[room.Name] = room
 				}

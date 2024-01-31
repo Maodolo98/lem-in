@@ -55,7 +55,7 @@ func ParseFile(fileName string) (int, AntFarm, string, bool) {
 
 	// Vérifier si les salles de départ et de fin sont présentes
 	if antFarm.Start.Name == "" || antFarm.End.Name == "" {
-		fmt.Println("ERREUR : data format, no start room found")
+		fmt.Println("ERREUR : data format, no start || no end  room found")
 		return 0, AntFarm{}, "", true
 	}
 

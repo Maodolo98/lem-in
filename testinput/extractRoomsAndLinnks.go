@@ -15,7 +15,7 @@ func ExtractRoom(s string) (Room, error) {
 		roomName := ss[0]
 
 		// Vérifier que la pièce ne commence pas par L ou #
-		if strings.HasPrefix(roomName, "L") || strings.HasPrefix(roomName, "#") {
+		if strings.HasPrefix(roomName, "L") || strings.HasPrefix(roomName, "l") {
 			return room, errors.New("ERREUR : format de données invalide, une pièce ne peut pas commencer par L ou #")
 		}
 
