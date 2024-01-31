@@ -13,7 +13,6 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 	var comptstart int
 	var comptEnd int
 
-	
 	// Parcours les lignes
 	for i := 0; i < len(lines); i++ {
 		line := lines[i]
@@ -31,7 +30,10 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 				if i+1 != len(lines) {
 					i++
 					line = lines[i]
-					for strings.HasPrefix(line, "#") {
+					if line == "##start" {
+						comptstart++
+					}
+					for strings.HasPrefix(line, "#") || (line == "") {
 						i++
 						line = lines[i]
 					}
@@ -55,7 +57,10 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 				if i+1 != len(lines) {
 					i++
 					line = lines[i]
-					for strings.HasPrefix(line, "#") {
+					if line == "##end" {
+						comptEnd++
+					}
+					for strings.HasPrefix(line, "#") || (line == "") {
 						i++
 						line = lines[i]
 					}
@@ -109,7 +114,7 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 		}
 	}
 
-	if comptEnd >1 || comptstart>1{
+	if comptEnd > 1 || comptstart > 1 {
 		fmt.Println("errueur nombre de room start or end")
 		os.Exit(0)
 	}
