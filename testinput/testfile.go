@@ -42,7 +42,7 @@ func ParseFile(fileName string) (int, AntFarm, string, bool) {
 		return 0, AntFarm{}, "", true
 	}
 	if numberOfAnts <= 0 {
-		fmt.Println("ERROR :invalid number of Ants")
+		fmt.Println("ERROR: invalid data format")
 		return 0, AntFarm{}, "", true
 	}
 

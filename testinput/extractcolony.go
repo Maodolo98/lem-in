@@ -10,7 +10,10 @@ import (
 func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 	antFarm := AntFarm{}
 	allRooms := map[string]Room{}
+	var comptstart int
+	var comptEnd int
 
+	
 	// Parcours les lignes
 	for i := 0; i < len(lines); i++ {
 		line := lines[i]
@@ -22,6 +25,7 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 		// Vérifie les balises spéciales "##"
 		if strings.HasPrefix(line, "##") {
 			if line == "##start" {
+				comptstart++
 
 				// Traitement de la salle de départ
 				if i+1 != len(lines) {
@@ -47,9 +51,14 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 				}
 			} else if line == "##end" {
 				// Traitement de la salle de fin
+				comptEnd++
 				if i+1 != len(lines) {
 					i++
 					line = lines[i]
+					for strings.HasPrefix(line, "#") {
+						i++
+						line = lines[i]
+					}
 					room, err := ExtractRoom(line)
 					if err != nil {
 						return antFarm, errors.New("ERREUR : format de données invalide, salle mal formatée")
@@ -71,7 +80,7 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 					// Traitement des liens
 					link, err := ExtractLink(line)
 					if err != nil {
-						return antFarm, errors.New("ERREUR : format de données invalide, lien mal formaté")
+						return antFarm, errors.New("ERROR: invalid data format")
 					}
 					_, fromExist := allRooms[link.From]
 					_, toExist := allRooms[link.To]
@@ -82,7 +91,7 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 							return antFarm, errors.New("ERREUR : format de données invalide, liens en double")
 						}
 					} else {
-						return antFarm, errors.New("ERREUR : format de données invalide, lien mal formaté")
+						return antFarm, errors.New("ERROR: invalid data format")
 					}
 				} else {
 					// Traitement des salles
@@ -100,6 +109,10 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 		}
 	}
 
+	if comptEnd >1 || comptstart>1{
+		fmt.Println("errueur nombre de room start or end")
+		os.Exit(0)
+	}
 	// Attribution des salles à la ferme de fourmis
 	antFarm.Rooms = allRooms
 	return antFarm, nil

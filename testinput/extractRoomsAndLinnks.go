@@ -52,5 +52,5 @@ func ExtractLink(s string) (Link, error) {
 		}, nil
 	}
 
-	return Link{}, errors.New("ERREUR : format de données invalide, lien mal formaté")
+	return Link{}, errors.New("ERROR: invalid data format")
 }
