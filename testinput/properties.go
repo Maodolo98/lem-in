@@ -41,3 +41,7 @@ type AntFarm struct {
 	Links []Link
 	
 }
+type antPosition struct {
+	pathIdx int
+	roomIdx int
+}

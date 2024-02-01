@@ -9,25 +9,23 @@ import (
 
 func main() {
 	args := os.Args
-	if len(args) == 2 {
-		numberOfAnts, antFarm, fileContent, shouldReturn := p.ParseFile(args[1])
-		if shouldReturn {
-			return
-		}
-		fmt.Println(fileContent)
-		paths, err := f.FindPaths(antFarm)
-
-		if err != nil {
-			fmt.Println(err)
-			fmt.Println("No path found")
-			return
-		}
-
-		f.MoveAnts(paths, numberOfAnts)
-	} else {
+	if len(args) != 2{
 		fmt.Println("[USAGE] ")
+		return
+	}
+	numberOfAnts, antFarm, fileContent, shouldReturn := p.ParseFile(args[1])
+	if shouldReturn {
+		return
+	}
+	fmt.Println(fileContent)
+	paths, err := f.FindPaths(antFarm)
+
+	if err != nil {
+		fmt.Println(err)
+		fmt.Println("No path found")
+		return
 	}
 
-
+	f.MoveAnts(paths, numberOfAnts)
 	
 }
