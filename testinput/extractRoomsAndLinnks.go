@@ -9,7 +9,7 @@ import (
 func ExtractRoom(s string) (Room, error) {
 	ss := strings.Fields(s)
 	room := Room{}
-
+	
 	// Vérifier si la ligne contient trois champs
 	if len(ss) == 3 {
 		roomName := ss[0]

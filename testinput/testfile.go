@@ -6,7 +6,6 @@ import (
 	"os"
 	"strconv"
 	"strings"
-	
 )
 
 // ParseFile lit un fichier, extrait des informations, et renvoie le nombre de fourmis, un objet AntFarm, le contenu du fichier, et un statut d'erreur.
@@ -34,9 +33,14 @@ func ParseFile(fileName string) (int, AntFarm, string, bool) {
 	if len(lines) == 0 {
 		return 0, AntFarm{}, "", true
 	}
-
+	k := 0
+	arg0 := ""
+	for arg0 == "" {
+		arg0 = lines[k]
+		k++
+	}
 	// Extraire le nombre de fourmis
-	numberOfAnts, err := strconv.Atoi(lines[0])
+	numberOfAnts, err := strconv.Atoi(arg0)
 	if err != nil {
 		fmt.Println("ERREUR : invalid data format")
 		return 0, AntFarm{}, "", true
@@ -47,7 +51,7 @@ func ParseFile(fileName string) (int, AntFarm, string, bool) {
 	}
 
 	// Extraire les informations de la ferme de fourmis
-	antFarm, err := ExtractAntFarmInfo(lines[1:])
+	antFarm, err := ExtractAntFarmInfo(lines[k:])
 	if err != nil {
 		fmt.Println(err.Error())
 		return 0, AntFarm{}, "", true

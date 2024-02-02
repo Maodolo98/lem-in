@@ -37,7 +37,7 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 						i++
 						line = lines[i]
 					}
-
+					
 					room, err := ExtractRoom(line)
 					if err != nil {
 						return antFarm, errors.New("ERREUR : format de données invalide, salle mal formatée")
@@ -100,6 +100,7 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 					}
 				} else {
 					// Traitement des salles
+				
 					room, err := ExtractRoom(line)
 					if err != nil {
 						return antFarm, errors.New("ERREUR : format de données invalide, salle mal formatée")
