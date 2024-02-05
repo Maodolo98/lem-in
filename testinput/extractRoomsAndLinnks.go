@@ -16,19 +16,19 @@ func ExtractRoom(s string) (Room, error) {
 
 		// Vérifier que la pièce ne commence pas par L ou #
 		if strings.HasPrefix(roomName, "L") || strings.HasPrefix(roomName, "l") {
-			return room, errors.New("ERREUR : format de données invalide, une pièce ne peut pas commencer par L ou #")
+			return room, errors.New("ERROR: Invalid data format, a part cannot start with L or #")
 		}
 
 		// Vérifier qu'il n'y a pas d'espace dans le nom de la pièce
 		if strings.Contains(roomName, " ") {
-			return room, errors.New("ERREUR : format de données invalide, une pièce ne peut pas contenir d'espace")
+			return room, errors.New("ERROR: Invalid data format, part cannot contain space")
 		}
 
 		x, err1 := strconv.Atoi(ss[1])
 		y, err2 := strconv.Atoi(ss[2])
 
 		if err1 != nil || err2 != nil {
-			return room, errors.New("ERREUR : format de données invalide, coordonnées de la salle mal formatées")
+			return room, errors.New("ERROR: invalid data format, incorrectly formatted room coordinates")
 		}
 
 		room.Name = roomName
@@ -37,7 +37,7 @@ func ExtractRoom(s string) (Room, error) {
 		return room, nil
 	}
 
-	return room, errors.New("ERREUR : format de données invalide, salle mal formatée")
+	return room, errors.New("ERROR: invalid data format, incorrectly formatted room")
 }
 
 // ExtractLink analyse une chaîne et renvoie un objet Link.

@@ -12,7 +12,7 @@ import (
 func ParseFile(fileName string) (int, AntFarm, string, bool) {
 	file, err := os.Open(fileName)
 	if err != nil {
-		fmt.Println("Fichier introuvable")
+		fmt.Println("File not found")
 		return 0, AntFarm{}, "", true
 	}
 	defer file.Close()
@@ -42,7 +42,7 @@ func ParseFile(fileName string) (int, AntFarm, string, bool) {
 	// Extraire le nombre de fourmis
 	numberOfAnts, err := strconv.Atoi(arg0)
 	if err != nil {
-		fmt.Println("ERREUR : invalid data format")
+		fmt.Println("ERROR : invalid data format")
 		return 0, AntFarm{}, "", true
 	}
 	if numberOfAnts <= 0 {

@@ -40,16 +40,16 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 					
 					room, err := ExtractRoom(line)
 					if err != nil {
-						return antFarm, errors.New("ERREUR : format de données invalide, salle mal formatée")
+						return antFarm, errors.New("ERROR: invalid data format, incorrectly formatted room")
 					}
 					antFarm.Start = room
 					if value, exists := allRooms[room.Name]; exists {
-						fmt.Println("duplication de Rooms ", value)
+						fmt.Println("Duplicating Rooms ", value)
 						os.Exit(0)
 					}
 					allRooms[room.Name] = room
 				} else {
-					return antFarm, errors.New("ERREUR : format de données invalide, aucune salle de départ trouvée")
+					return antFarm, errors.New("ERROR: invalid data format, no departure room found")
 				}
 			} else if line == "##end" {
 				// Traitement de la salle de fin
@@ -66,16 +66,16 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 					}
 					room, err := ExtractRoom(line)
 					if err != nil {
-						return antFarm, errors.New("ERREUR : format de données invalide, salle mal formatée")
+						return antFarm, errors.New("ERROR: invalid data format, incorrectly formatted room")
 					}
 					antFarm.End = room
 					if value, exists := allRooms[room.Name]; exists {
-						fmt.Println("duplication de Rooms ", value)
+						fmt.Println("Duplicating Rooms ", value)
 						os.Exit(0)
 					}
 					allRooms[room.Name] = room
 				} else {
-					return antFarm, errors.New("ERREUR : format de données invalide, aucune salle de fin trouvée")
+					return antFarm, errors.New("ERROR: Invalid data format, no end room found")
 				}
 			}
 		} else {
@@ -93,7 +93,7 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 						if !HaveDuplicateLink(link, antFarm.Links) {
 							antFarm.Links = append(antFarm.Links, link)
 						} else {
-							return antFarm, errors.New("ERREUR : format de données invalide, liens en double")
+							return antFarm, errors.New("ERROR: invalid data format, duplicate links")
 						}
 					} else {
 						return antFarm, errors.New("ERROR: invalid data format")
@@ -103,10 +103,10 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 				
 					room, err := ExtractRoom(line)
 					if err != nil {
-						return antFarm, errors.New("ERREUR : format de données invalide, salle mal formatée")
+						return antFarm, errors.New("ERROR: invalid data format, incorrectly formatted room")
 					}
 					if value, exists := allRooms[room.Name]; exists {
-						fmt.Println("duplication de Rooms ", value)
+						fmt.Println("Duplicating Rooms ", value)
 						os.Exit(0)
 					}
 					allRooms[room.Name] = room
@@ -116,7 +116,7 @@ func ExtractAntFarmInfo(lines []string) (AntFarm, error) {
 	}
 
 	if comptEnd > 1 || comptstart > 1 {
-		fmt.Println("errueur nombre de room start or end")
+		fmt.Println("error number of rooms start or end")
 		os.Exit(0)
 	}
 	// Attribution des salles à la ferme de fourmis
